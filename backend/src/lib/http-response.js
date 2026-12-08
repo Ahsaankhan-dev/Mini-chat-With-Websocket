@@ -1,32 +1,27 @@
-const send = (res, statusCode, message, data = null, errors) => {
-  const body = {
-    success: statusCode >= 200 && statusCode < 300,
-    statusCode,
-    message,
-    data,
-  };
-  if (errors !== undefined) body.errors = errors;
-  return res.status(statusCode).json(body);
+export const HTTP_STATUS = {
+  OK: 200,
+  CREATED: 201,
+  BAD_REQUEST: 400,
+  UNAUTHORIZED: 401,
+  FORBIDDEN: 403,
+  NOT_FOUND: 404,
+  CONFLICT: 409,
+  UNPROCESSABLE: 422,
+  TOO_MANY_REQUESTS: 429,
+  INTERNAL_SERVER: 500,
 };
 
-const ok = (res, data, message = "OK") => send(res, 200, message, data);
-const created = (res, data, message = "Created") => send(res, 201, message, data);
-const badRequest = (res, message = "Bad request", errors) =>
-  send(res, 400, message, null, errors);
-const unauthorized = (res, message = "Unauthorized") => send(res, 401, message);
-const forbidden = (res, message = "Forbidden") => send(res, 403, message);
-const notFound = (res, message = "Not found") => send(res, 404, message);
-const tooManyRequests = (res, message = "Too many requests") => send(res, 429, message);
-const serverError = (res, message = "Internal server error") => send(res, 500, message);
+export const buildResponse = (message = "Success", data = null, meta = null) => {
+  const response = { success: true, message, data };
+  if (meta) response.meta = meta;
+  return response;
+};
 
-module.exports = {
-  send,
-  ok,
-  created,
-  badRequest,
-  unauthorized,
-  forbidden,
-  notFound,
-  tooManyRequests,
-  serverError,
+export const buildError = (message = "Something went wrong", errors = null, debugError = null) => {
+  const response = { success: false, message };
+  if (errors) response.errors = errors;
+  if (debugError && process.env.NODE_ENV === "development") {
+    response.debug = debugError.message || debugError;
+  }
+  return response;
 };

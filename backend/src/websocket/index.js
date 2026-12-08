@@ -1,10 +1,10 @@
-const WebSocket = require("ws");
-const { routeMessage } = require("./router");
-const { handleDisconnect, sendError } = require("./handlers/auth.handler");
-const logger = require("../lib/logger");
+import { WebSocketServer } from "ws";
+import { routeMessage } from "./router.js";
+import { handleDisconnect, sendError } from "./handlers/auth.handler.js";
+import { error as logError, warn } from "../lib/logger.js";
 
-const attachWebSocket = (server) => {
-  const webSocketServer = new WebSocket.Server({ server });
+export const attachWebSocket = (server) => {
+  const webSocketServer = new WebSocketServer({ server });
   const heartbeat = setInterval(() => {
     for (const socket of webSocketServer.clients) {
       if (socket.isAlive === false) {
@@ -35,19 +35,17 @@ const attachWebSocket = (server) => {
       try {
         await routeMessage(socket, payload);
       } catch (error) {
-        logger.error("WebSocket message handler failed:", error.message);
+        logError("WebSocket message handler failed:", error.message);
         sendError(socket, "Unable to process message.");
       }
     });
     socket.on("close", () => {
       handleDisconnect(socket).catch((error) => {
-        logger.error("WebSocket close handler failed:", error.message);
+        logError("WebSocket close handler failed:", error.message);
       });
     });
-    socket.on("error", (error) => logger.warn("WebSocket error:", error.message));
+    socket.on("error", (error) => warn("WebSocket error:", error.message));
   });
 
   return webSocketServer;
 };
-
-module.exports = { attachWebSocket };

@@ -1,8 +1,8 @@
-const express = require("express");
-const cors = require("cors");
-const { FRONTEND_URL } = require("./config/env");
-const healthRoutes = require("./routes/health.routes");
-const { handleNotFound, handleError } = require("./middlewares/error.middleware");
+import express from "express";
+import cors from "cors";
+import { FRONTEND_URL } from "./config/env.js";
+import healthRoutes from "./routes/health.routes.js";
+import { handleNotFound, handleError } from "./middlewares/error.middleware.js";
 
 const app = express();
 
@@ -12,4 +12,4 @@ app.use(healthRoutes);
 app.use(handleNotFound);
 app.use(handleError);
 
-module.exports = app;
+export default app;

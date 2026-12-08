@@ -1,6 +1,6 @@
-const { authenticate, sendError } = require("./handlers/auth.handler");
+import { authenticate, sendError } from "./handlers/auth.handler.js";
 
-const routeMessage = async (socket, payload) => {
+export const routeMessage = async (socket, payload) => {
   if (!socket.userId) {
     if (payload.type !== "auth") {
       sendError(socket, "Authenticate before sending chat messages.");
@@ -12,5 +12,3 @@ const routeMessage = async (socket, payload) => {
 
   sendError(socket, "Unsupported message type.");
 };
-
-module.exports = { routeMessage };

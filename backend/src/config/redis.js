@@ -1,6 +1,6 @@
-const Redis = require("ioredis");
-const { REDIS_URL } = require("./env");
-const logger = require("../lib/logger");
+import Redis from "ioredis";
+import { REDIS_URL } from "./env.js";
+import { error as logError, info } from "../lib/logger.js";
 
 const redis = new Redis(REDIS_URL, {
   lazyConnect: false,
@@ -8,7 +8,7 @@ const redis = new Redis(REDIS_URL, {
   retryStrategy: (attempt) => Math.min(attempt * 500, 5000),
 });
 
-redis.on("error", (error) => logger.error("Redis connection error:", error.message));
-redis.on("connect", () => logger.info("Connected to Redis"));
+redis.on("error", (error) => logError("Redis connection error:", error.message));
+redis.on("connect", () => info("Connected to Redis"));
 
-module.exports = redis;
+export default redis;

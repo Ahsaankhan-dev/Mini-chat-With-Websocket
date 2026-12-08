@@ -1,8 +1,11 @@
-const redis = require("../config/redis");
-const { presenceKey, addToSet, removeFromSet, listSet } = require("../lib/redis-helper");
+import redis from "../config/redis.js";
+import {
+  presenceKey,
+  addToSet,
+  removeFromSet,
+  listSet,
+} from "../lib/redis-helper.js";
 
-const addUser = async (userId) => addToSet(redis, presenceKey(), userId);
-const removeUser = async (userId) => removeFromSet(redis, presenceKey(), userId);
-const listUsers = async () => listSet(redis, presenceKey());
-
-module.exports = { addUser, removeUser, listUsers };
+export const addUser = async (userId) => addToSet(redis, presenceKey(), userId);
+export const removeUser = async (userId) => removeFromSet(redis, presenceKey(), userId);
+export const listUsers = async () => listSet(redis, presenceKey());

@@ -1,13 +1,18 @@
-const { isValidUsername, sanitize } = require("../../validations/chat.validation");
-const presence = require("../../services/presence.service");
-const { getClient, setClient, removeClient, getClients } = require("../connection-store");
-const logger = require("../../lib/logger");
+import { isValidUsername, sanitize } from "../../validations/chat.validation.js";
+import * as presence from "../../services/presence.service.js";
+import {
+  getClient,
+  setClient,
+  removeClient,
+  getClients,
+} from "../connection-store.js";
+import { error as logError } from "../../lib/logger.js";
 
-const sendError = (socket, message) => {
+export const sendError = (socket, message) => {
   if (socket.readyState === 1) socket.send(JSON.stringify({ type: "error", message }));
 };
 
-const broadcastPresence = async () => {
+export const broadcastPresence = async () => {
   const onlineUserIds = await presence.listUsers();
   const payload = JSON.stringify({ type: "presence", onlineUserIds });
   for (const socket of getClients().values()) {
@@ -15,7 +20,7 @@ const broadcastPresence = async () => {
   }
 };
 
-const authenticate = async (socket, payload) => {
+export const authenticate = async (socket, payload) => {
   const userId = sanitize(payload.userId);
   if (!isValidUsername(userId)) {
     sendError(socket, "Invalid username. Use 2-20 letters, numbers, or underscores.");
@@ -33,18 +38,16 @@ const authenticate = async (socket, payload) => {
   } catch (error) {
     removeClient(userId, socket);
     socket.close(1011, "Presence service unavailable");
-    logger.error("Unable to authenticate WebSocket user:", error.message);
+    logError("Unable to authenticate WebSocket user:", error.message);
   }
 };
 
-const handleDisconnect = async (socket) => {
+export const handleDisconnect = async (socket) => {
   if (!socket.userId || !removeClient(socket.userId, socket)) return;
   try {
     await presence.removeUser(socket.userId);
     await broadcastPresence();
   } catch (error) {
-    logger.error("Unable to update presence after disconnect:", error.message);
+    logError("Unable to update presence after disconnect:", error.message);
   }
 };
-
-module.exports = { authenticate, handleDisconnect, broadcastPresence, sendError };

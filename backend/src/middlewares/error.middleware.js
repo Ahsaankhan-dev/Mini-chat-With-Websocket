@@ -1,16 +1,18 @@
-const logger = require("../lib/logger");
-const { notFound, badRequest, serverError } = require("../lib/http-response");
+import { error as logError } from "../lib/logger.js";
+import { buildError, HTTP_STATUS } from "../lib/http-response.js";
 
-const handleNotFound = (req, res) =>
-  notFound(res, `Route ${req.method} ${req.originalUrl} not found`);
+export const handleNotFound = (req, res) =>
+  res.status(HTTP_STATUS.NOT_FOUND).json(
+    buildError(`Route ${req.method} ${req.originalUrl} not found`),
+  );
 
-const handleError = (error, req, res, next) => {
+export const handleError = (error, req, res, next) => {
   if (res.headersSent) return next(error);
   if (error.type === "entity.parse.failed") {
-    return badRequest(res, "Invalid JSON request body");
+    return res.status(HTTP_STATUS.BAD_REQUEST).json(buildError("Invalid JSON request body"));
   }
-  logger.error("HTTP request failed:", error.message);
-  return serverError(res);
+  logError("HTTP request failed:", error.message);
+  return res.status(HTTP_STATUS.INTERNAL_SERVER).json(
+    buildError("Internal server error", null, error),
+  );
 };
-
-module.exports = { handleNotFound, handleError };

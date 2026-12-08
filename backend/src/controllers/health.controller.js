@@ -1,15 +1,17 @@
-const redis = require("../config/redis");
-const logger = require("../lib/logger");
-const { ok, serverError } = require("../lib/http-response");
+import redis from "../config/redis.js";
+import { error as logError } from "../lib/logger.js";
+import { buildResponse, buildError, HTTP_STATUS } from "../lib/http-response.js";
 
-const getHealth = async (req, res) => {
+export const getHealth = async (req, res) => {
   try {
     await redis.ping();
-    return ok(res, { status: "ok", redis: "connected" }, "Service is healthy");
+    return res.status(HTTP_STATUS.OK).json(
+      buildResponse("Service is healthy", { status: "ok", redis: "connected" }),
+    );
   } catch (error) {
-    logger.error("Health check failed:", error.message);
-    return serverError(res, "Redis is unavailable");
+    logError("Health check failed:", error.message);
+    return res.status(HTTP_STATUS.INTERNAL_SERVER).json(
+      buildError("Redis is unavailable", null, error),
+    );
   }
 };
-
-module.exports = { getHealth };
