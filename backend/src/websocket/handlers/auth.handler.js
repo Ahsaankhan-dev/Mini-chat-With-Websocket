@@ -7,6 +7,8 @@ import {
   getClients,
 } from "../connection-store.js";
 import { error as logError } from "../../lib/logger.js";
+import { leaveAllRooms } from "../../services/room.service.js";
+import { publishEvent } from "../pubsub.js";
 
 export const sendError = (socket, message) => {
   if (socket.readyState === 1) socket.send(JSON.stringify({ type: "error", message }));
@@ -14,7 +16,9 @@ export const sendError = (socket, message) => {
 
 export const broadcastPresence = async () => {
   const onlineUserIds = await presence.listUsers();
-  const payload = JSON.stringify({ type: "presence", onlineUserIds });
+  const event = { type: "presence", onlineUserIds };
+  await publishEvent(event);
+  const payload = JSON.stringify(event);
   for (const socket of getClients().values()) {
     if (socket.readyState === 1) socket.send(payload);
   }
@@ -34,6 +38,7 @@ export const authenticate = async (socket, payload) => {
 
   try {
     await presence.addUser(userId);
+    await publishEvent({ type: "replace-user", userId });
     await broadcastPresence();
   } catch (error) {
     removeClient(userId, socket);
@@ -44,6 +49,7 @@ export const authenticate = async (socket, payload) => {
 
 export const handleDisconnect = async (socket) => {
   if (!socket.userId || !removeClient(socket.userId, socket)) return;
+  leaveAllRooms(socket.userId);
   try {
     await presence.removeUser(socket.userId);
     await broadcastPresence();

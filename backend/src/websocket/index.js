@@ -2,9 +2,14 @@ import { WebSocketServer } from "ws";
 import { routeMessage } from "./router.js";
 import { handleDisconnect, sendError } from "./handlers/auth.handler.js";
 import { error as logError, warn } from "../lib/logger.js";
+import { startSubscriber } from "./pubsub.js";
+import { deliverMessage } from "./delivery.js";
 
 export const attachWebSocket = (server) => {
   const webSocketServer = new WebSocketServer({ server });
+  startSubscriber(deliverMessage).catch((error) => {
+    logError("Unable to subscribe to chat events:", error.message);
+  });
   const heartbeat = setInterval(() => {
     for (const socket of webSocketServer.clients) {
       if (socket.isAlive === false) {

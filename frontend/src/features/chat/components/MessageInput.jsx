@@ -42,7 +42,7 @@ export default function MessageInput() {
           onChange={handleChange}
           onKeyDown={handleKeyDown}
           rows={1}
-          maxLength={4000}
+          maxLength={1000}
           placeholder="Write a message…"
           aria-label="Write a message"
           disabled={status !== "connected"}
@@ -60,7 +60,7 @@ export default function MessageInput() {
       </div>
       <div className="composer-hint">
         <span><kbd>↵</kbd> to send <span className="hint-divider">·</span> <kbd>⇧ ↵</kbd> for a new line</span>
-        <span>{text.length > 0 ? `${text.length}/4000` : "Keep it kind."}</span>
+        <span>{text.length > 0 ? `${text.length}/1000` : "Keep it kind."}</span>
       </div>
     </div>
   );

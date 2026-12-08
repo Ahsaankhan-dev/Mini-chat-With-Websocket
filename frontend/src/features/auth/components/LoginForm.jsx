@@ -15,12 +15,8 @@ export default function LoginForm() {
   function handleSubmit(event) {
     event.preventDefault();
     const value = username.trim();
-    if (!value) {
-      setError("Enter a username to continue.");
-      return;
-    }
-    if (value.length > 24) {
-      setError("Keep your username under 25 characters.");
+    if (!/^[a-zA-Z0-9_]{2,20}$/.test(value)) {
+      setError("Use 2–20 letters, numbers, or underscores.");
       return;
     }
     setSaving(true);

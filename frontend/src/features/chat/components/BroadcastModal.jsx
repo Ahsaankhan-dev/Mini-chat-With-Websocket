@@ -42,7 +42,7 @@ export default function BroadcastModal({ open, onClose }) {
           id="broadcast-text"
           className="broadcast-textarea"
           rows={5}
-          maxLength={1200}
+          maxLength={1000}
           placeholder="Share something worth everyone knowing…"
           value={text}
           onChange={(event) => {
@@ -53,7 +53,7 @@ export default function BroadcastModal({ open, onClose }) {
         />
         {error && <p className="field-error" role="alert">{error}</p>}
         <div className="broadcast-footer">
-          <span>{text.length}/1200</span>
+          <span>{text.length}/1000</span>
           <Button type="submit" disabled={sending || status !== "connected"}>
             <Send size={15} /> Send to everyone
           </Button>

@@ -92,8 +92,8 @@ export function ChatProvider({ children }) {
 
   const joinRoom = useCallback((value) => {
     const name = value.trim().replace(/^#/, "").toLowerCase();
-    if (!name || name.length > 32 || !/^[a-z0-9_-]+$/.test(name)) {
-      return { ok: false, error: "Use 1–32 letters, numbers, dashes, or underscores." };
+    if (!name || name.length > 30 || !/^[a-z0-9_-]+$/.test(name)) {
+      return { ok: false, error: "Use 1–30 letters, numbers, dashes, or underscores." };
     }
     setRooms((current) => {
       const next = current.includes(name) ? current : [...current, name];

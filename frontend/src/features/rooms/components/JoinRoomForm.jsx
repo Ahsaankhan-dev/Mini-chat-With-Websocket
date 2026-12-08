@@ -34,7 +34,7 @@ export default function JoinRoomForm({ onJoined }) {
             setError("");
           }}
           placeholder="Create or join"
-          maxLength={33}
+          maxLength={31}
           aria-describedby={error ? "room-error" : undefined}
           aria-invalid={Boolean(error)}
         />
