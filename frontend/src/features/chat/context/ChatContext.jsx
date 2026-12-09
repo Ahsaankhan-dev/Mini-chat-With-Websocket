@@ -8,6 +8,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { toast } from "react-toastify";
 import { DEFAULT_ROOMS, MESSAGE_TYPES } from "@/lib/constants";
 import { getStoredRooms, saveStoredRooms } from "@/lib/storage";
 import { useAuth } from "@/features/auth/hooks/useAuth";
@@ -31,6 +32,14 @@ export function ChatProvider({ children }) {
   const { status, onlineUserIds, lastMessage, send } = useWebSocket(username);
   const activeChatRef = useRef(activeChat);
   const joinedRooms = useRef(new Set());
+
+  useEffect(() => {
+    if (status === "connected") {
+      toast.info("Connected to the chat server.");
+    } else if (status === "unavailable") {
+      toast.error("Unable to reach the chat server. Check your connection.");
+    }
+  }, [status]);
 
   useEffect(() => {
     const storedRooms = getStoredRooms(DEFAULT_ROOMS);
@@ -59,7 +68,9 @@ export function ChatProvider({ children }) {
   useEffect(() => {
     if (!lastMessage) return;
     if (lastMessage.type === MESSAGE_TYPES.ERROR) {
-      setServerError(lastMessage.message || "The server reported an error.");
+      const message = lastMessage.message || "The server reported an error.";
+      setServerError(message);
+      toast.error(message);
       return;
     }
     setServerError("");
@@ -101,6 +112,7 @@ export function ChatProvider({ children }) {
       return next;
     });
     openChat({ id: `room:${name}`, type: "room", name });
+    toast.info(`Joined #${name}.`);
     return { ok: true };
   }, [openChat]);
 

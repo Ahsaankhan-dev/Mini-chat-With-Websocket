@@ -1,5 +1,8 @@
 import JwtUtils from "../lib/jwt.js";
-import { sendError } from "../lib/http-response.js";
+import { STATUS_CODES, builderror } from "../lib/http-response.js";
+
+const sendFailure = (res, statusCode, message) =>
+    res.status(statusCode).json(builderror(message));
 
 const authMiddleware = async (req, res, next) => {
     try {
@@ -8,7 +11,7 @@ const authMiddleware = async (req, res, next) => {
             || req.headers.authorization?.split(' ')[1]
 
         if (!token) {
-            return sendError(res, 401, 'No token provided')
+            return sendFailure(res, STATUS_CODES.UNAUTHORIZED, 'No token provided')
         }
 
         const decoded = JwtUtils().verifyToken(token, 'access')
@@ -16,12 +19,12 @@ const authMiddleware = async (req, res, next) => {
         next()
     } catch (error) {
         if (error.name === 'TokenExpiredError') {
-            return sendError(res, 401, 'Token expired')
+            return sendFailure(res, STATUS_CODES.UNAUTHORIZED, 'Token expired')
         }
         if (error.name === 'JsonWebTokenError') {
-            return sendError(res, 401, 'Invalid token')
+            return sendFailure(res, STATUS_CODES.UNAUTHORIZED, 'Invalid token')
         }
-        return sendError(res, 401, 'Invalid or expired token')
+        return sendFailure(res, STATUS_CODES.UNAUTHORIZED, 'Invalid or expired token')
     }
 }
 

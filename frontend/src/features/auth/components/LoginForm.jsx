@@ -1,32 +1,54 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { ArrowRight, MessageCircle, Radio, Users } from "lucide-react";
+import { toast } from "react-toastify";
 import { useAuth } from "../hooks/useAuth";
+import { getAuthError } from "../services/authApi";
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
 
 export default function LoginForm() {
-  const { login } = useAuth();
-  const [username, setUsername] = useState("");
-  const [error, setError] = useState("");
+  const { login, register } = useAuth();
+  const router = useRouter();
+  const [mode, setMode] = useState("login");
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [saving, setSaving] = useState(false);
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault();
-    const value = username.trim();
-    if (!/^[a-zA-Z0-9_]{2,20}$/.test(value)) {
-      setError("Use 2–20 letters, numbers, or underscores.");
+
+    if (mode === "register" && !/^[a-zA-Z0-9_]{2,20}$/.test(name.trim())) {
+      toast.error("Use 2–20 letters, numbers, or underscores for your name.");
+      return;
+    }
+    if (
+      mode === "register"
+      && !/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/.test(password)
+    ) {
+      toast.error("Use at least 8 characters, uppercase, lowercase, numbers and special characters for password.");
       return;
     }
     setSaving(true);
-    if (login(value)) {
-      window.location.assign("/chat");
-      return;
+
+    try {
+      if (mode === "register") {
+        await register({ name: name.trim(), email: email.trim(), password });
+      } else {
+        await login({ email: email.trim(), password });
+      }
+      toast.success(isRegistering ? "Your account is ready!" : "Welcome back!");
+      router.replace("/chat");
+    } catch (requestError) {
+      toast.error(getAuthError(requestError, "Unable to sign in. Please try again."));
+      setSaving(false);
     }
-    setError("Your browser couldn't save this session. Check local storage settings.");
-    setSaving(false);
   }
+
+  const isRegistering = mode === "register";
 
   return (
     <main className="login-shell">
@@ -53,29 +75,63 @@ export default function LoginForm() {
         <div className="login-panel-inner">
           <div className="login-icon"><MessageCircle size={22} /></div>
           <p className="eyebrow panel-eyebrow">YOUR SPACE IS READY</p>
-          <h2>Come on in.</h2>
-          <p className="panel-description">Choose a name your team will recognize.</p>
-          <form onSubmit={handleSubmit} className="login-form" noValidate>
+          <h2>{isRegistering ? "Create your account." : "Welcome back."}</h2>
+          <p className="panel-description">
+            {isRegistering ? "Create an account to join the conversation." : "Sign in to pick up where you left off."}
+          </p>
+          <form onSubmit={handleSubmit} className="login-form">
+            {isRegistering && (
+              <Input
+                id="name"
+                label="Name"
+                placeholder="e.g. sam"
+                autoComplete="name"
+                value={name}
+                onChange={(event) => setName(event.target.value)}
+                maxLength={20}
+                required
+              />
+            )}
             <Input
-              id="username"
-              label="Your username"
-              placeholder="e.g. sam"
-              autoComplete="username"
-              autoFocus
-              value={username}
-              onChange={(event) => {
-                setUsername(event.target.value);
-                setError("");
-              }}
-              error={error}
-              maxLength={24}
+              id="email"
+              label="Email"
+              type="email"
+              placeholder="you@example.com"
+              autoComplete="email"
+              autoFocus={!isRegistering}
+              value={email}
+              onChange={(event) => setEmail(event.target.value)}
+              required
+            />
+            <Input
+              id="password"
+              label="Password"
+              type="password"
+              placeholder={isRegistering ? "At least 8 characters" : "Your password"}
+              autoComplete={isRegistering ? "new-password" : "current-password"}
+              value={password}
+              onChange={(event) => setPassword(event.target.value)}
+              minLength={8}
+              required
             />
             <Button className="login-submit" type="submit" disabled={saving}>
-              {saving ? "Opening your space…" : "Continue"}
+              {saving ? "Please wait…" : isRegistering ? "Create account" : "Sign in"}
               <ArrowRight size={17} />
             </Button>
           </form>
-          <p className="login-privacy">No password needed. Your username stays on this device.</p>
+          <p className="login-privacy">
+            {isRegistering ? "Your account details are sent securely to the chat server." : "Your account is ready when you are."}
+          </p>
+          <button
+            className="auth-mode-toggle"
+            type="button"
+            disabled={saving}
+            onClick={() => {
+              setMode(isRegistering ? "login" : "register");
+            }}
+          >
+            {isRegistering ? "Already have an account? Sign in" : "New to Mini Chat? Create an account"}
+          </button>
         </div>
       </section>
     </main>

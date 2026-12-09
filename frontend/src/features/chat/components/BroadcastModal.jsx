@@ -2,33 +2,33 @@
 
 import { useState } from "react";
 import { Radio, Send } from "lucide-react";
+import { toast } from "react-toastify";
 import { useChat } from "../hooks/useChat";
 import Button from "@/components/ui/Button";
 import Modal from "@/components/ui/Modal";
 
 export default function BroadcastModal({ open, onClose }) {
   const [text, setText] = useState("");
-  const [error, setError] = useState("");
   const [sending, setSending] = useState(false);
   const { sendBroadcast, status } = useChat();
 
   function handleSubmit(event) {
     event.preventDefault();
     if (!text.trim()) {
-      setError("Write an announcement before sending.");
+      toast.error("Write an announcement before sending.");
       return;
     }
     if (status !== "connected") {
-      setError("Reconnect before sending an announcement.");
+      toast.error("Reconnect before sending an announcement.");
       return;
     }
     setSending(true);
     if (sendBroadcast(text)) {
       setText("");
-      setError("");
+      toast.success("Announcement sent to everyone online.");
       onClose();
     } else {
-      setError("The announcement could not be sent. Please try again.");
+      toast.error("The announcement could not be sent. Please try again.");
     }
     setSending(false);
   }
@@ -45,13 +45,9 @@ export default function BroadcastModal({ open, onClose }) {
           maxLength={1000}
           placeholder="Share something worth everyone knowing…"
           value={text}
-          onChange={(event) => {
-            setText(event.target.value);
-            setError("");
-          }}
+          onChange={(event) => setText(event.target.value)}
           autoFocus
         />
-        {error && <p className="field-error" role="alert">{error}</p>}
         <div className="broadcast-footer">
           <span>{text.length}/1000</span>
           <Button type="submit" disabled={sending || status !== "connected"}>

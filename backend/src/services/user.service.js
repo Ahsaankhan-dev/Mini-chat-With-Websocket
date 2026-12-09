@@ -1,9 +1,9 @@
-import User from "../models/user.model.js";
-import UserValidators from "../validators/user.validators.js";
+import User from "../model/user.model.js";
+import UserValidators from "../validations/user.validators.js";
 import JwtUtils from "../lib/jwt.js";
 import { hashPassword, comparePassword } from "../lib/password.js";
 import { toUserDTO } from "../dto/user.dto.js";
-import { buildConflict, buildSuccess } from "../lib/http-response.js";
+import { serviceError, serviceSuccess } from "../lib/http-response.js";
 
 const { ValidateInput, EmailCheck, PasswordCheck, checkid, ValidateName } = UserValidators();
 const jwt = JwtUtils();
@@ -15,7 +15,7 @@ const userById = async (id) => {
   if (idError) return idError;
 
   const user = await User.findById(id);
-  if (!user) return buildConflict(404, "User not found.");
+  if (!user) return serviceError(404, "User not found.");
   return user;
 };
 
@@ -32,7 +32,7 @@ const createUser = async (name, email, password) => {
   if (passwordCheck) return passwordCheck;
 
   if (await userByEmail(email)) {
-    return buildConflict(409, "User already exists.");
+    return serviceError(409, "User already exists.");
   }
 
   const hashedPassword = await hashPassword(password);
@@ -43,7 +43,7 @@ const createUser = async (name, email, password) => {
   user.refreshTokens.push(refreshToken);
   await user.save();
 
-  return buildSuccess(201, "User created successfully.", {
+  return serviceSuccess(201, "User created successfully.", {
     user: toUserDTO(user),
     accessToken,
     refreshToken,
@@ -53,14 +53,14 @@ const createUser = async (name, email, password) => {
 
 const loginUser = async (email, password) => {
   if (!email || !password) {
-    return buildConflict(400, "email and password are required.");
+    return serviceError(400, "email and password are required.");
   }
 
   const user = await userByEmail(email);
-  if (!user) return buildConflict(404, "User not found.");
+  if (!user) return serviceError(404, "User not found.");
 
   if (!(await comparePassword(password, user.password))) {
-    return buildConflict(401, "Invalid password.");
+    return serviceError(401, "Invalid password.");
   }
 
   const accessToken = jwt.generateAccessToken(user._id);
@@ -68,7 +68,7 @@ const loginUser = async (email, password) => {
   user.refreshTokens.push(refreshToken);
   await user.save();
 
-  return buildSuccess(200, "User logged in successfully.", {
+  return serviceSuccess(200, "User logged in successfully.", {
     user: toUserDTO(user),
     accessToken,
     refreshToken,
@@ -78,41 +78,41 @@ const loginUser = async (email, password) => {
 
 const logoutUser = async (userId, refreshToken) => {
   const user = await User.findById(userId);
-  if (!user) return buildConflict(404, "User not found.");
+  if (!user) return serviceError(404, "User not found.");
 
   user.refreshTokens = user.refreshTokens.filter((token) => token !== refreshToken);
   await user.save();
 
-  return buildSuccess(200, "User logged out successfully.");
+  return serviceSuccess(200, "User logged out successfully.");
 };
 
 const refreshAccessToken = async (refreshToken) => {
   if (!refreshToken) {
-    return buildConflict(400, "Refresh token is required.");
+    return serviceError(400, "Refresh token is required.");
   }
 
   try {
     const decoded = jwt.verifyToken(refreshToken, "refresh");
     const user = await User.findById(decoded.userId);
 
-    if (!user) return buildConflict(404, "User not found.");
+    if (!user) return serviceError(404, "User not found.");
     if (!user.refreshTokens.includes(refreshToken)) {
-      return buildConflict(401, "Invalid refresh token.");
+      return serviceError(401, "Invalid refresh token.");
     }
 
     const newAccessToken = jwt.generateAccessToken(user._id);
-    return buildSuccess(200, "Access token refreshed successfully.", {
+    return serviceSuccess(200, "Access token refreshed successfully.", {
       accessToken: newAccessToken,
       expiresIn: "15m",
     });
   } catch (error) {
     if (error.name === "TokenExpiredError") {
-      return buildConflict(401, "Refresh token expired. Please login again.");
+      return serviceError(401, "Refresh token expired. Please login again.");
     }
     if (error.name === "JsonWebTokenError") {
-      return buildConflict(401, "Invalid refresh token.");
+      return serviceError(401, "Invalid refresh token.");
     }
-    return buildConflict(500, "Internal server error", error.message);
+    return serviceError(500, "Internal server error", error.message);
   }
 };
 
@@ -128,7 +128,7 @@ const changeName = async (id, name) => {
 
   user.name = name;
   await user.save();
-  return buildSuccess(200, "User name updated successfully", toUserDTO(user));
+  return serviceSuccess(200, "User name updated successfully", toUserDTO(user));
 };
 
 const changePassword = async (id, password) => {
@@ -143,7 +143,7 @@ const changePassword = async (id, password) => {
 
   user.password = await hashPassword(password);
   await user.save();
-  return buildSuccess(200, "User password updated successfully", toUserDTO(user));
+  return serviceSuccess(200, "User password updated successfully", toUserDTO(user));
 };
 
 const UserService = () => ({

@@ -5,7 +5,6 @@ dotenv.config();
 
 const DbConnect = async () => {
     const URI = process.env.MONGODB_URI
-    console.log('DBConnect - MONGODB_URI:', URI);
     try {
         await mongoose.connect(URI, {
             maxPoolSize: 10,

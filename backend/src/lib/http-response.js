@@ -44,8 +44,25 @@ const builderror = (message = "Something went wrong", errors = null, debugError 
     return response;
 };
 
+const serviceError = (statusCode, message, errors = null) => ({
+    statusCode,
+    message,
+    errors,
+});
+
+const serviceSuccess = (statusCode, message, data = null) => ({
+    statusCode,
+    message,
+    data,
+});
+
+const validationError = (statusCode, message) => ({ statusCode, message });
+
 export {
     STATUS_CODES,
     buildresponse,
-    builderror
+    builderror,
+    serviceError,
+    serviceSuccess,
+    validationError
 };

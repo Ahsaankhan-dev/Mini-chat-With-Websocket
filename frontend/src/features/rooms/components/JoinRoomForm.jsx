@@ -2,22 +2,21 @@
 
 import { useState } from "react";
 import { Plus } from "lucide-react";
+import { toast } from "react-toastify";
 import { useRooms } from "../hooks/useRooms";
 
 export default function JoinRoomForm({ onJoined }) {
   const [room, setRoom] = useState("");
-  const [error, setError] = useState("");
   const { joinRoom } = useRooms();
 
   function handleSubmit(event) {
     event.preventDefault();
     const result = joinRoom(room);
     if (!result.ok) {
-      setError(result.error);
+      toast.error(result.error);
       return;
     }
     setRoom("");
-    setError("");
     onJoined?.();
   }
 
@@ -29,20 +28,14 @@ export default function JoinRoomForm({ onJoined }) {
         <input
           id="room-name"
           value={room}
-          onChange={(event) => {
-            setRoom(event.target.value);
-            setError("");
-          }}
+          onChange={(event) => setRoom(event.target.value)}
           placeholder="Create or join"
           maxLength={31}
-          aria-describedby={error ? "room-error" : undefined}
-          aria-invalid={Boolean(error)}
         />
         <button type="submit" aria-label="Join room" disabled={!room.trim()}>
           <Plus size={15} />
         </button>
       </div>
-      {error && <p className="inline-error" id="room-error" role="alert">{error}</p>}
     </form>
   );
 }

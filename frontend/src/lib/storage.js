@@ -1,4 +1,4 @@
-const USER_KEY = "mini-chat-user";
+const ACCESS_TOKEN_KEY = "mini-chat-access-token";
 const ROOMS_KEY = "mini-chat-rooms";
 
 function read(key, fallback) {
@@ -19,19 +19,29 @@ function write(key, value) {
   }
 }
 
-export function getStoredUser() {
+export function getAccessToken() {
   if (typeof window === "undefined") return null;
-  const user = read(USER_KEY, null);
-  return typeof user === "string" && user.trim() ? user : null;
-}
-
-export function saveStoredUser(user) {
-  return write(USER_KEY, user);
-}
-
-export function clearStoredUser() {
   try {
-    window.localStorage.removeItem(USER_KEY);
+    return window.sessionStorage.getItem(ACCESS_TOKEN_KEY) || null;
+  } catch {
+    return null;
+  }
+}
+
+export function saveAccessToken(token) {
+  if (typeof window === "undefined") return false;
+  try {
+    window.sessionStorage.setItem(ACCESS_TOKEN_KEY, token);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export function clearAccessToken() {
+  if (typeof window === "undefined") return false;
+  try {
+    window.sessionStorage.removeItem(ACCESS_TOKEN_KEY);
     return true;
   } catch {
     return false;

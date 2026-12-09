@@ -21,8 +21,8 @@ export default function ChatHeader({ onMenuClick, onBroadcastClick }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const isRoom = activeChat.type === "room";
 
-  function handleLogout() {
-    logout();
+  async function handleLogout() {
+    await logout();
     window.location.assign("/");
   }
 
