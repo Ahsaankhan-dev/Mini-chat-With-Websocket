@@ -1,6 +1,11 @@
 import express from "express";
 import AuthController from "../controllers/user.controller.js";
 import authMiddleware from "../middlewares/auth.middleware.js";
+import {
+    loginRateLimit,
+    refreshRateLimit,
+    registerRateLimit,
+} from "../middlewares/rate-limit.middleware.js";
 
 
 const router = express.Router();
@@ -8,9 +13,9 @@ const router = express.Router();
 const controller = AuthController();
 
 // Public routes
-router.post("/register", controller.RegisterUser)
-router.post("/login", controller.LoginUser)
-router.post("/refresh-token", controller.RefreshToken)
+router.post("/register", registerRateLimit, controller.RegisterUser)
+router.post("/login", loginRateLimit, controller.LoginUser)
+router.post("/refresh-token", refreshRateLimit, controller.RefreshToken)
 
 // Protected routes
 router.post("/logout", authMiddleware, controller.LogoutUser)
