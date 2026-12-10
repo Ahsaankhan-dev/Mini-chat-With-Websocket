@@ -3,6 +3,7 @@
 import { createContext, useCallback, useEffect, useMemo, useState } from "react";
 import { toast } from "react-toastify";
 import { clearAccessToken, getAccessToken, saveAccessToken } from "@/lib/storage";
+import { refreshAccessToken } from "@/lib/api";
 import {
   getAuthError,
   getCurrentUser,
@@ -20,17 +21,17 @@ export function AuthProvider({ children }) {
   useEffect(() => {
     let active = true;
     const restoreSession = async () => {
-      if (!getAccessToken()) {
-        setLoading(false);
-        return;
-      }
+      const hadAccessToken = Boolean(getAccessToken());
 
       try {
+        if (!hadAccessToken) await refreshAccessToken();
         const currentUser = await getCurrentUser();
         if (active) setUser(currentUser);
       } catch (error) {
         clearAccessToken();
-        if (active) toast.error(getAuthError(error, "Your session expired. Please sign in again."));
+        if (active && hadAccessToken) {
+          toast.error(getAuthError(error, "Your session expired. Please sign in again."));
+        }
       } finally {
         if (active) setLoading(false);
       }
@@ -40,6 +41,18 @@ export function AuthProvider({ children }) {
     return () => {
       active = false;
     };
+  }, []);
+
+  useEffect(() => {
+    const handleAuthExpired = () => {
+      clearAccessToken();
+      setUser(null);
+      toast.error("Your session expired. Please sign in again.");
+      if (window.location.pathname !== "/") window.location.assign("/");
+    };
+
+    window.addEventListener("mini-chat:auth-expired", handleAuthExpired);
+    return () => window.removeEventListener("mini-chat:auth-expired", handleAuthExpired);
   }, []);
 
   const establishSession = useCallback((session) => {
